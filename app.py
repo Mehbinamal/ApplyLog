@@ -1,0 +1,26 @@
+
+from flask import Flask
+from pathlib import Path
+
+from database.db import initialize_database
+from routes.dashboard import dashboard_bp
+
+BASE_DIR = Path(__file__).resolve().parent
+
+app = Flask(
+    __name__,
+    template_folder=str(BASE_DIR / "templates"),
+    static_folder=str(BASE_DIR / "static")
+)
+
+app.config["SECRET_KEY"] = "change-this-local-secret"
+
+initialize_database()
+
+app.register_blueprint(dashboard_bp)
+
+
+if __name__ == "__main__":
+    from waitress import serve
+
+    serve(app, host="127.0.0.1", port=5050)

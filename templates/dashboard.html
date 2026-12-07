@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ApplyLog</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">A</span>
+            <span>ApplyLog</span>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <a href="/" class="nav-item active">
+            <span>◫</span> Dashboard
+        </a>
+
+        <a href="#" class="nav-item">
+            <span>▤</span> Applications
+        </a>
+
+        <a href="#" class="nav-item">
+            <span>◷</span> Reminders
+        </a>
+
+        <a href="#" class="nav-item">
+            <span>▧</span> Resumes
+        </a>
+
+        <div class="sidebar-bottom">
+            <span class="status-dot"></span>
+            Running locally
+        </div>
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">WORKSPACE / OVERVIEW</p>
+                <h1>Dashboard</h1>
+            </div>
+
+            <button class="primary-btn">
+                + Add application
+            </button>
+        </header>
+
+
+        <section class="welcome">
+            <div>
+                <p class="eyebrow">YOUR CAREER WORKSPACE</p>
+                <h2>Keep your next opportunity in sight.</h2>
+                <p>Track applications, manage resumes and never miss a follow-up.</p>
+            </div>
+            <div class="welcome-mark">A.</div>
+        </section>
+
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <p>Total applications</p>
+                <h2>{{ stats.total }}</h2>
+                <span>Applications tracked</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Interviews</p>
+                <h2>{{ stats.interviews }}</h2>
+                <span>Interview stage</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Follow-ups due</p>
+                <h2>{{ stats.upcoming }}</h2>
+                <span>Needs your attention</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Offers</p>
+                <h2>{{ stats.offers }}</h2>
+                <span>Opportunities received</span>
+            </div>
+
+        </section>
+
+
+        <section class="applications-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Recent applications</h2>
+                    <p>Your latest application activity</p>
+                </div>
+
+                <a href="#">View all →</a>
+            </div>
+
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>COMPANY</th>
+                            <th>POSITION</th>
+                            <th>APPLIED DATE</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for application in recent %}
+                        <tr>
+                            <td>{{ application.company }}</td>
+                            <td>{{ application.position }}</td>
+                            <td>{{ application.applied_date }}</td>
+                            <td>
+                                <span class="status-badge">
+                                    {{ application.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                <div class="empty-icon">▤</div>
+                                <strong>No applications yet</strong>
+                                <p>Your applications will appear here.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <footer>
+            ApplyLog · Personal career workspace · Stored locally
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>

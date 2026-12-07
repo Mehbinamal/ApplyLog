@@ -1,0 +1,65 @@
+
+import sqlite3
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = BASE_DIR / "data"
+DB_PATH = DATA_DIR / "applylog.db"
+
+
+def get_connection():
+    DATA_DIR.mkdir(exist_ok=True)
+
+    connection = sqlite3.connect(DB_PATH)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
+
+    return connection
+
+
+def initialize_database():
+    with get_connection() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS applications (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                company TEXT NOT NULL,
+                position TEXT NOT NULL,
+                job_url TEXT,
+                location TEXT,
+                applied_date TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'Applied',
+                job_type TEXT,
+                notes TEXT,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS resumes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                application_id INTEGER NOT NULL,
+                pdf_path TEXT,
+                tex_path TEXT,
+                uploaded_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (application_id)
+                    REFERENCES applications(id)
+                    ON DELETE CASCADE
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS reminders (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                application_id INTEGER NOT NULL,
+                reminder_date TEXT NOT NULL,
+                reminder_type TEXT DEFAULT 'Follow-up',
+                completed INTEGER DEFAULT 0,
+                notified INTEGER DEFAULT 0,
+                FOREIGN KEY (application_id)
+                    REFERENCES applications(id)
+                    ON DELETE CASCADE
+            )
+        """)
+
+        conn.commit()
