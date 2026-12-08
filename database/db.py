@@ -61,18 +61,45 @@ def initialize_database():
                     f"ALTER TABLE applications ADD COLUMN {column} {data_type}"
                 )
 
+        
         conn.execute("""
             CREATE TABLE IF NOT EXISTS resumes (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 application_id INTEGER NOT NULL,
                 pdf_path TEXT,
                 tex_path TEXT,
+                filename TEXT,
+                stored_path TEXT,
+                file_type TEXT,
+                version INTEGER DEFAULT 1,
                 uploaded_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (application_id)
                     REFERENCES applications(id)
                     ON DELETE CASCADE
             )
         """)
+
+        # Migrate existing resume tables.
+        resume_columns = {
+            row["name"]
+            for row in conn.execute(
+                "PRAGMA table_info(resumes)"
+            ).fetchall()
+        }
+
+        resume_new_columns = {
+            "filename": "TEXT",
+            "stored_path": "TEXT",
+            "file_type": "TEXT",
+            "version": "INTEGER DEFAULT 1"
+        }
+
+        for column, data_type in resume_new_columns.items():
+            if column not in resume_columns:
+                conn.execute(
+                    f"ALTER TABLE resumes ADD COLUMN {column} {data_type}"
+                )
+
 
         conn.execute("""
             CREATE TABLE IF NOT EXISTS reminders (

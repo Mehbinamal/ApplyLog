@@ -181,22 +181,157 @@
             </section>
 
 
-            <section class="detail-card full-width">
 
-                <h2>Resume attachments</h2>
+            <section class="detail-card full-width resume-section">
 
-                <div class="coming-soon">
-                    <span>▧</span>
+                <div class="resume-heading">
+
                     <div>
-                        <strong>Resume management coming next</strong>
-                        <p>
-                            PDF and LaTeX resumes associated with this
-                            application will appear here.
+                        <h2>Resume Vault</h2>
+                        <p class="muted-text">
+                            All resumes submitted for {{ application.company }}.
                         </p>
                     </div>
+
+                    <span class="resume-count">
+                        {{ resumes|length }} file(s)
+                    </span>
+
+                </div>
+
+
+                <!-- Upload form -->
+
+                <form
+                    method="POST"
+                    enctype="multipart/form-data"
+                    action="{{ url_for('resumes.upload_resumes', application_id=application.id) }}"
+                    class="upload-box"
+                >
+
+                    <div class="upload-icon">↑</div>
+
+                    <div class="upload-content">
+                        <strong>Upload resume files</strong>
+
+                        <p>
+                            Select PDF or LaTeX source files.
+                            Multiple files are supported.
+                        </p>
+
+                        <label class="upload-label">
+                            Choose files
+                            <input
+                                type="file"
+                                name="files"
+                                accept=".pdf,.tex"
+                                multiple
+                                required
+                            >
+                        </label>
+
+                        <p class="upload-hint">
+                            PDF and TEX · Maximum 15 MB per file
+                        </p>
+                    </div>
+
+                    <button type="submit" class="primary-btn">
+                        Upload files
+                    </button>
+
+                </form>
+
+
+                <!-- Uploaded resume list -->
+
+                <div class="resume-list">
+
+                    {% for resume in resumes %}
+
+                    <div class="resume-item">
+
+                        <div class="resume-file-icon
+                            {% if resume.file_type == 'PDF' %}pdf-icon{% else %}tex-icon{% endif %}">
+
+                            {% if resume.file_type == 'PDF' %}
+                                PDF
+                            {% else %}
+                                TEX
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="resume-file-info">
+
+                            <strong>{{ resume.filename }}</strong>
+
+                            <div class="resume-meta">
+                                <span>{{ resume.file_type }}</span>
+                                <span>Version {{ resume.version }}</span>
+                                <span>{{ resume.uploaded_at }}</span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="resume-actions">
+
+                            {% if resume.file_type == 'PDF' %}
+
+                            <a
+                                class="icon-action"
+                                href="{{ url_for('resumes.preview_resume', application_id=application.id, resume_id=resume.id) }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Preview PDF"
+                            >
+                                Preview
+                            </a>
+
+                            {% endif %}
+
+
+                            <a
+                                class="icon-action"
+                                href="{{ url_for('resumes.download_resume', application_id=application.id, resume_id=resume.id) }}"
+                                title="Download file"
+                            >
+                                Download
+                            </a>
+
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('resumes.delete_resume', application_id=application.id, resume_id=resume.id) }}"
+                                onsubmit="return confirm('Delete this resume permanently?');"
+                            >
+                                <button
+                                    type="submit"
+                                    class="icon-action delete-action"
+                                >
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="resume-empty">
+                        <div>▧</div>
+                        <strong>No resumes attached yet</strong>
+                        <p>Upload the resume you submitted to this company.</p>
+                    </div>
+
+                    {% endfor %}
+
                 </div>
 
             </section>
+
 
 
             <section class="detail-card full-width danger-card">

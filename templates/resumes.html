@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Library | ApplyLog</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<main class="resume-library-page">
+
+    <header class="library-header">
+
+        <div>
+            <a href="{{ url_for('dashboard.dashboard') }}"
+               class="library-back">
+                ← Back to Dashboard
+            </a>
+
+            <h1>Resume Library</h1>
+
+            <p class="muted-text">
+                Browse resumes submitted across all your job applications.
+            </p>
+        </div>
+
+        <div class="library-total">
+            <strong>{{ resumes|length }}</strong>
+            <span>Stored files</span>
+        </div>
+
+    </header>
+
+
+    <section class="library-toolbar">
+
+        <input
+            type="search"
+            id="resumeSearch"
+            placeholder="Search by filename, company or position..."
+        >
+
+    </section>
+
+
+    <section class="library-content">
+
+        {% if resumes %}
+
+        <div class="library-table-wrapper">
+
+            <table class="library-table">
+
+                <thead>
+                    <tr>
+                        <th>Resume</th>
+                        <th>Company / Position</th>
+                        <th>Version</th>
+                        <th>Uploaded</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="resumeTableBody">
+
+                    {% for resume in resumes %}
+
+                    <tr class="resume-library-row">
+
+                        <td>
+                            <div class="library-file">
+                                <span class="library-file-type
+                                    {% if resume.file_type == 'PDF' %}
+                                        library-pdf
+                                    {% else %}
+                                        library-tex
+                                    {% endif %}">
+                                    {{ resume.file_type }}
+                                </span>
+
+                                <strong>{{ resume.filename }}</strong>
+                            </div>
+                        </td>
+
+                        <td>
+                            <a
+                                class="library-company"
+                                href="{{ url_for(
+                                    'applications.application_detail',
+                                    application_id=resume.application_id
+                                ) }}"
+                            >
+                                {{ resume.company }}
+                            </a>
+
+                            <span class="library-position">
+                                {{ resume.position }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="library-version">
+                                v{{ resume.version }}
+                            </span>
+                        </td>
+
+                        <td class="library-date">
+                            {{ resume.uploaded_at }}
+                        </td>
+
+                        <td>
+                            <div class="library-actions">
+
+                                {% if resume.file_type == 'PDF' %}
+                                <a
+                                    href="{{ url_for(
+                                        'resumes.preview_resume',
+                                        application_id=resume.application_id,
+                                        resume_id=resume.id
+                                    ) }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Preview
+                                </a>
+                                {% endif %}
+
+                                <a
+                                    href="{{ url_for(
+                                        'resumes.download_resume',
+                                        application_id=resume.application_id,
+                                        resume_id=resume.id
+                                    ) }}"
+                                >
+                                    Download
+                                </a>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p id="noSearchResults" class="library-empty" hidden>
+            No matching resumes found.
+        </p>
+
+        {% else %}
+
+        <div class="library-empty">
+            <div class="library-empty-icon">▧</div>
+            <h3>Your Resume Library is empty</h3>
+            <p>
+                Upload a PDF or LaTeX resume from an application's
+                Resume Vault to see it here.
+            </p>
+
+            <a href="{{ url_for('applications.list_applications') }}"
+               class="library-button">
+                View Applications
+            </a>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+
+<script>
+    const searchInput = document.getElementById("resumeSearch");
+    const rows = document.querySelectorAll(".resume-library-row");
+    const noResults = document.getElementById("noSearchResults");
+
+    if (searchInput) {
+        searchInput.addEventListener("input", function () {
+            const query = this.value.toLowerCase();
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const matches = row.textContent
+                    .toLowerCase()
+                    .includes(query);
+
+                row.style.display = matches ? "" : "none";
+
+                if (matches) visibleCount++;
+            });
+
+            if (noResults) {
+                noResults.hidden = visibleCount !== 0;
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

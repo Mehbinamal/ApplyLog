@@ -194,24 +194,35 @@ def add_application():
     )
 
 
+
 @applications_bp.route("/<int:application_id>")
 def application_detail(application_id):
 
     with get_connection() as conn:
+
         application = conn.execute("""
             SELECT *
             FROM applications
             WHERE id = ?
         """, (application_id,)).fetchone()
 
-    if not application:
-        flash("Application not found.", "error")
-        return redirect(url_for("applications.list_applications"))
+        if not application:
+            flash("Application not found.", "error")
+            return redirect(
+                url_for("applications.list_applications")
+            )
 
-    application = dict(application)
+        resumes = conn.execute("""
+            SELECT *
+            FROM resumes
+            WHERE application_id = ?
+            ORDER BY uploaded_at DESC, id DESC
+        """, (application_id,)).fetchall()
+
     return render_template(
         "application_detail.html",
-        application=application
+        application=application,
+        resumes=resumes
     )
 
 
