@@ -27,7 +27,7 @@
             <span>◫</span> Dashboard
         </a>
 
-        <a href="#" class="nav-item">
+        <a href="{{ url_for('applications.list_applications') }}" class="nav-item">
             <span>▤</span> Applications
         </a>
 
@@ -54,9 +54,10 @@
                 <h1>Dashboard</h1>
             </div>
 
-            <button class="primary-btn">
+            <a class="primary-btn"
+                href="{{ url_for('applications.add_application') }}">
                 + Add application
-            </button>
+            </a>
         </header>
 
 
@@ -125,7 +126,12 @@
                     <tbody>
                         {% for application in recent %}
                         <tr>
-                            <td>{{ application.company }}</td>
+                            <td>
+                                <a class="table-link"
+                                href="{{ url_for('applications.application_detail', application_id=application.id) }}">
+                                    {{ application.company }}
+                                </a>
+                            </td>
                             <td>{{ application.position }}</td>
                             <td>{{ application.applied_date }}</td>
                             <td>

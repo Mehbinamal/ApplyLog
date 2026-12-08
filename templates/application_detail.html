@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ application.company }} | ApplyLog</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">A</span>
+            <span>ApplyLog</span>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <a href="/" class="nav-item">◫ Dashboard</a>
+        <a href="{{ url_for('applications.list_applications') }}" class="nav-item active">▤ Applications</a>
+        <a href="#" class="nav-item">◷ Reminders</a>
+        <a href="#" class="nav-item">▧ Resumes</a>
+
+        <div class="sidebar-bottom">
+            <span class="status-dot"></span>
+            Running locally
+        </div>
+    </aside>
+
+
+    <main class="main-content">
+
+        <p class="eyebrow">
+            APPLICATIONS /
+            <a href="{{ url_for('applications.list_applications') }}">ALL APPLICATIONS</a>
+            / DETAILS
+        </p>
+
+        <div class="detail-header">
+
+            <div>
+                <h1>{{ application.company }}</h1>
+                <p class="detail-position">{{ application.position }}</p>
+
+                <div class="detail-tags">
+                    <span class="status-badge status-{{ application.status|lower }}">
+                        {{ application.status }}
+                    </span>
+
+                    {% if application.job_type %}
+                    <span class="detail-tag">{{ application.job_type }}</span>
+                    {% endif %}
+
+                    {% if application.location %}
+                    <span class="detail-tag">{{ application.location }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="detail-actions">
+                <a
+                    class="primary-btn"
+                    href="{{ url_for('applications.edit_application', application_id=application.id) }}"
+                >
+                    Edit application
+                </a>
+            </div>
+
+        </div>
+
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+
+        <div class="detail-grid">
+
+            <section class="detail-card">
+
+                <h2>Application overview</h2>
+
+                <div class="info-row">
+                    <span>Company</span>
+                    <strong>{{ application.company }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Position</span>
+                    <strong>{{ application.position }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Applied date</span>
+                    <strong>{{ application.applied_date }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Job type</span>
+                    <strong>{{ application.job_type or '—' }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Location</span>
+                    <strong>{{ application.location or '—' }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Salary / Stipend</span>
+                    <strong>{{ application.salary or '—' }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Source</span>
+                    <strong>{{ application.source or '—' }}</strong>
+                </div>
+
+                {% if application.job_url %}
+                <div class="info-row">
+                    <span>Job posting</span>
+                    <a href="{{ application.job_url }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Open job posting ↗
+                    </a>
+                </div>
+                {% endif %}
+
+            </section>
+
+
+            <section class="detail-card">
+
+                <h2>Contact information</h2>
+
+                <div class="info-row">
+                    <span>Contact person</span>
+                    <strong>{{ application.contact_person or '—' }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Email</span>
+
+                    {% if application.contact_email %}
+                    <a href="mailto:{{ application.contact_email }}">
+                        {{ application.contact_email }}
+                    </a>
+                    {% else %}
+                    <strong>—</strong>
+                    {% endif %}
+                </div>
+
+                <div class="info-row">
+                    <span>Last updated</span>
+                    <strong>{{ application.updated_at }}</strong>
+                </div>
+
+            </section>
+
+
+            <section class="detail-card full-width">
+
+                <h2>Personal notes</h2>
+
+                {% if application.notes %}
+                <div class="notes-content">{{ application.notes }}</div>
+                {% else %}
+                <p class="muted-text">
+                    No notes added yet. Edit this application to add notes.
+                </p>
+                {% endif %}
+
+            </section>
+
+
+            <section class="detail-card full-width">
+
+                <h2>Resume attachments</h2>
+
+                <div class="coming-soon">
+                    <span>▧</span>
+                    <div>
+                        <strong>Resume management coming next</strong>
+                        <p>
+                            PDF and LaTeX resumes associated with this
+                            application will appear here.
+                        </p>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <section class="detail-card full-width danger-card">
+
+                <h2>Danger zone</h2>
+
+                <p class="muted-text">
+                    Permanently delete this application and its associated
+                    database records.
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('applications.delete_application', application_id=application.id) }}"
+                    onsubmit="return confirm('Are you sure you want to delete this application?');"
+                >
+                    <button type="submit" class="danger-btn">
+                        Delete application
+                    </button>
+                </form>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

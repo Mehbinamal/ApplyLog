@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | ApplyLog</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">A</span>
+            <span>ApplyLog</span>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <a href="/" class="nav-item">◫ Dashboard</a>
+        <a href="{{ url_for('applications.list_applications') }}" class="nav-item active">▤ Applications</a>
+        <a href="#" class="nav-item">◷ Reminders</a>
+        <a href="#" class="nav-item">▧ Resumes</a>
+
+        <div class="sidebar-bottom">
+            <span class="status-dot"></span>
+            Running locally
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">APPLICATIONS / {{ page_title|upper }}</p>
+                <h1>{{ page_title }}</h1>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" class="application-form">
+
+            <section class="form-section">
+
+                <div class="form-section-heading">
+                    <h2>Job information</h2>
+                    <p>Basic details about the opportunity.</p>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Company name *</label>
+                        <input
+                            type="text"
+                            name="company"
+                            placeholder="e.g. Google"
+                            value="{{ application.get('company', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Job position *</label>
+                        <input
+                            type="text"
+                            name="position"
+                            placeholder="e.g. Software Engineering Intern"
+                            value="{{ application.get('position', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Job posting URL</label>
+                        <input
+                            type="url"
+                            name="job_url"
+                            placeholder="https://careers.company.com/job/..."
+                            value="{{ application.get('job_url', '') }}"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input
+                            type="text"
+                            name="location"
+                            placeholder="e.g. Bangalore / Remote"
+                            value="{{ application.get('location', '') }}"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Job type</label>
+                        <select name="job_type">
+                            <option value="">Select job type</option>
+
+                            {% for item in job_types %}
+                            <option
+                                value="{{ item }}"
+                                {% if application.get('job_type', '') == item %}selected{% endif %}
+                            >
+                                {{ item }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <section class="form-section">
+
+                <div class="form-section-heading">
+                    <h2>Application details</h2>
+                    <p>Track when and how you applied.</p>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Application date *</label>
+                        <input
+                            type="date"
+                            name="applied_date"
+                            value="{{ application.get('applied_date', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Application status</label>
+                        <select name="status">
+
+                            {% for item in statuses %}
+                            <option
+                                value="{{ item }}"
+                                {% if application.get('status', 'Applied') == item %}selected{% endif %}
+                            >
+                                {{ item }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Salary / Stipend</label>
+                        <input
+                            type="text"
+                            name="salary"
+                            placeholder="e.g. ₹30,000/month"
+                            value="{{ application.get('salary', '') }}"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Application source</label>
+                        <input
+                            type="text"
+                            name="source"
+                            placeholder="e.g. LinkedIn, Referral, Company website"
+                            value="{{ application.get('source', '') }}"
+                        >
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <section class="form-section">
+
+                <div class="form-section-heading">
+                    <h2>Contact information</h2>
+                    <p>Optional recruiter or company contact details.</p>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Contact person</label>
+                        <input
+                            type="text"
+                            name="contact_person"
+                            placeholder="Recruiter name"
+                            value="{{ application.get('contact_person', '') }}"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Contact email</label>
+                        <input
+                            type="email"
+                            name="contact_email"
+                            placeholder="recruiter@company.com"
+                            value="{{ application.get('contact_email', '') }}"
+                        >
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <section class="form-section">
+
+                <div class="form-section-heading">
+                    <h2>Notes</h2>
+                    <p>Keep important information about this application.</p>
+                </div>
+
+                <div class="form-group">
+                    <textarea
+                        name="notes"
+                        rows="5"
+                        placeholder="Referral details, interview information, job requirements, etc."
+                    >{{ application.get('notes', '') }}</textarea>
+                </div>
+
+            </section>
+
+
+            <div class="form-actions">
+
+                <a href="{{ url_for('applications.list_applications') }}"
+                   class="secondary-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="primary-btn">
+                    {{ 'Save changes' if page_title == 'Edit application' else 'Add application' }}
+                </button>
+
+            </div>
+
+        </form>
+
+    </main>
+</div>
+
+</body>
+</html>

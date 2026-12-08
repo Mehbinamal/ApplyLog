@@ -19,6 +19,7 @@ def get_connection():
 
 def initialize_database():
     with get_connection() as conn:
+
         conn.execute("""
             CREATE TABLE IF NOT EXISTS applications (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -30,10 +31,35 @@ def initialize_database():
                 status TEXT NOT NULL DEFAULT 'Applied',
                 job_type TEXT,
                 notes TEXT,
+                salary TEXT,
+                contact_person TEXT,
+                contact_email TEXT,
+                source TEXT,
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 updated_at TEXT DEFAULT CURRENT_TIMESTAMP
             )
         """)
+
+        # Migrate existing databases safely.
+        existing_columns = {
+            row["name"]
+            for row in conn.execute(
+                "PRAGMA table_info(applications)"
+            ).fetchall()
+        }
+
+        new_columns = {
+            "salary": "TEXT",
+            "contact_person": "TEXT",
+            "contact_email": "TEXT",
+            "source": "TEXT"
+        }
+
+        for column, data_type in new_columns.items():
+            if column not in existing_columns:
+                conn.execute(
+                    f"ALTER TABLE applications ADD COLUMN {column} {data_type}"
+                )
 
         conn.execute("""
             CREATE TABLE IF NOT EXISTS resumes (
