@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backup &amp; Restore | ApplyLog</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">A</span>
+            <span>ApplyLog</span>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <a href="/" class="nav-item">◫ Dashboard</a>
+        <a href="{{ url_for('applications.list_applications') }}" class="nav-item">▤ Applications</a>
+        <a href="{{ url_for('reminders.reminder_list') }}" class="nav-item">◷ Reminders</a>
+        <a href="{{ url_for('resumes.resume_library') }}" class="nav-item">▧ Resumes</a>
+        <a href="{{ url_for('backups.backup_list') }}" class="nav-item active">▣ Backup &amp; Restore</a>
+
+        <div class="sidebar-bottom">
+            <span class="status-dot"></span>
+            Running locally
+        </div>
+    </aside>
+
+    <main class="main-content backup-page">
+
+        <header class="topbar backup-header">
+            <div>
+                <p class="eyebrow">DATA / PROTECTION</p>
+                <h1>Backup &amp; Restore</h1>
+                <p class="backup-description">
+                    Protect your applications, resumes and job-search history.
+                </p>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}" role="status">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="backup-summary-grid" aria-label="Backup summary">
+            <div class="backup-summary-card">
+                <span>Available backups</span>
+                <strong>{{ backup_count if not listing_failed else '—' }}</strong>
+            </div>
+
+            <div class="backup-summary-card">
+                <span>Most recent backup</span>
+                <strong class="backup-summary-date">
+                    {% if listing_failed %}
+                        —
+                    {% else %}
+                        {{ latest_backup or 'No backups yet' }}
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="backup-summary-card">
+                <span>Total storage used</span>
+                <strong>{{ total_size if not listing_failed else '—' }}</strong>
+            </div>
+        </section>
+
+        <section class="backup-panel">
+            <div class="backup-panel-heading">
+                <div>
+                    <h2>Create Backup</h2>
+                    <p>
+                        Saves a consistent copy of your database and uploaded
+                        resumes in a ZIP file.
+                    </p>
+                </div>
+            </div>
+
+            <form
+                id="create-backup-form"
+                method="POST"
+                action="{{ url_for('backups.create_backup') }}"
+            >
+                <button id="create-backup-button" type="submit" class="primary-btn">
+                    Create Backup
+                </button>
+            </form>
+        </section>
+
+        <section class="backup-panel">
+            <div class="backup-panel-heading">
+                <div>
+                    <h2>Available Backups</h2>
+                    <p>
+                        Restore a saved backup or delete one you no longer need.
+                        Restore pauses other app requests and waits for the
+                        reminder checker to finish.
+                    </p>
+                </div>
+            </div>
+
+            {% if listing_failed %}
+                <p class="muted-text">
+                    Backups could not be listed. Fix the backup folder permissions
+                    and reload this page.
+                </p>
+            {% elif backups %}
+                <div class="table-container">
+                    <table class="backup-table">
+                        <thead>
+                            <tr>
+                                <th>FILENAME</th>
+                                <th>CREATED</th>
+                                <th>SIZE</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for backup in backups %}
+                            <tr>
+                                <td class="backup-filename">{{ backup.filename }}</td>
+                                <td>{{ backup.created_at }}</td>
+                                <td>{{ backup.size }}</td>
+                                <td>
+                                    <div class="backup-actions">
+                                        <form
+                                            class="restore-backup-form"
+                                            method="POST"
+                                            action="{{ url_for('backups.restore_selected_backup', filename=backup.filename) }}"
+                                            data-backup-filename="{{ backup.filename }}"
+                                        >
+                                            <button type="submit" class="secondary-btn">
+                                                Restore
+                                            </button>
+                                        </form>
+
+                                        <form
+                                            class="delete-backup-form"
+                                            method="POST"
+                                            action="{{ url_for('backups.delete_backup', filename=backup.filename) }}"
+                                            data-backup-filename="{{ backup.filename }}"
+                                        >
+                                            <button type="submit" class="icon-action delete-action">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="backup-empty-state">
+                    <h3>No backups yet</h3>
+                    <p>
+                        Create a backup to protect your application records and
+                        uploaded resumes.
+                    </p>
+                    <button
+                        type="submit"
+                        form="create-backup-form"
+                        class="secondary-btn"
+                    >
+                        Create your first backup
+                    </button>
+                </div>
+            {% endif %}
+        </section>
+
+    </main>
+</div>
+
+<script>
+    const createBackupForm = document.getElementById("create-backup-form");
+    const createBackupButton = document.getElementById("create-backup-button");
+
+    createBackupForm.addEventListener("submit", () => {
+        createBackupButton.disabled = true;
+        createBackupButton.textContent = "Creating backup...";
+    });
+
+    document.querySelectorAll(".restore-backup-form").forEach((form) => {
+        form.addEventListener("submit", (event) => {
+            const filename = form.dataset.backupFilename;
+            const confirmed = window.confirm(
+                `Restore "${filename}"? This replaces current applications and resumes. ` +
+                "ApplyLog will first create a safety backup of the current data. " +
+                "Other app requests pause until the restore finishes."
+            );
+
+            if (!confirmed) {
+                event.preventDefault();
+                return;
+            }
+
+            const button = form.querySelector("button");
+            button.disabled = true;
+            button.textContent = "Restoring...";
+        });
+    });
+
+    document.querySelectorAll(".delete-backup-form").forEach((form) => {
+        form.addEventListener("submit", (event) => {
+            const filename = form.dataset.backupFilename;
+            const confirmed = window.confirm(
+                `Delete "${filename}" permanently? This cannot be undone.`
+            );
+
+            if (!confirmed) {
+                event.preventDefault();
+                return;
+            }
+
+            const button = form.querySelector("button");
+            button.disabled = true;
+            button.textContent = "Deleting...";
+        });
+    });
+</script>
+
+</body>
+</html>

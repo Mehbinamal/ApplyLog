@@ -9,6 +9,7 @@ from pathlib import Path
 from winotify import Notification
 
 from database.db import get_connection, initialize_database
+from services.restore_safety import reminder_checker_lock
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,8 +25,12 @@ logging.basicConfig(
 
 
 def check_reminders():
-    initialize_database()
+    with reminder_checker_lock():
+        initialize_database()
+        _check_reminders()
 
+
+def _check_reminders():
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
 
     with get_connection() as conn:

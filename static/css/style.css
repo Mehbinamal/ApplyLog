@@ -1193,3 +1193,154 @@ button, a {
         min-width: 80px;
     }
 }
+
+/* Backup management */
+
+.backup-page {
+    max-width: 1450px;
+}
+
+.backup-header {
+    margin-bottom: 28px;
+}
+
+.backup-description {
+    color: var(--muted);
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.backup-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.backup-summary-card,
+.backup-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.backup-summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 21px 23px;
+}
+
+.backup-summary-card span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.backup-summary-card strong {
+    font-size: 21px;
+    overflow-wrap: anywhere;
+}
+
+.backup-summary-card .backup-summary-date {
+    font-size: 15px;
+}
+
+.backup-panel {
+    padding: 25px;
+    margin-bottom: 18px;
+}
+
+.backup-panel-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.backup-panel-heading h2 {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.backup-panel-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+#create-backup-button:disabled,
+.backup-actions button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.backup-table {
+    min-width: 680px;
+}
+
+.backup-table th,
+.backup-table td {
+    padding: 15px 12px;
+}
+
+.backup-filename {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.backup-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    white-space: nowrap;
+}
+
+.backup-actions form {
+    margin: 0;
+}
+
+.backup-actions .secondary-btn {
+    padding: 8px 12px;
+}
+
+.backup-empty-state {
+    padding: 28px 8px 12px;
+}
+
+.backup-empty-state h3 {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.backup-empty-state p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 17px;
+}
+
+@media (max-width: 900px) {
+    .backup-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .backup-summary-card:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .backup-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .backup-summary-card:last-child {
+        grid-column: auto;
+    }
+
+    .backup-panel {
+        padding: 19px 15px;
+    }
+}
