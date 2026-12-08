@@ -61,9 +61,10 @@
                     name="search"
                     placeholder="Search company, position or location..."
                     value="{{ search }}"
+                    aria-label="Search company, position or location"
                 >
 
-                <select name="status">
+                <select name="status" aria-label="Filter by application status">
                     <option value="">All statuses</option>
 
                     {% for item in statuses %}
@@ -76,20 +77,31 @@
                     {% endfor %}
                 </select>
 
+                <select name="job_type" aria-label="Filter by job type">
+                    <option value="">All job types</option>
+
+                    {% for item in job_types %}
+                    <option
+                        value="{{ item }}"
+                        {% if selected_job_type == item %}selected{% endif %}
+                    >
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+
                 <button type="submit" class="secondary-btn">
-                    Search
+                    Apply filters
                 </button>
 
                 <a href="{{ url_for('applications.list_applications') }}"
                    class="secondary-btn">
-                    Reset
+                    Clear all filters
                 </a>
 
             </form>
 
-            <p class="result-count">
-                {{ applications|length }} application(s)
-            </p>
+            <p class="result-count">{{ matching_count }} matching application{% if matching_count != 1 %}s{% endif %}</p>
 
         </section>
 
@@ -143,8 +155,21 @@
                         <tr>
                             <td colspan="6" class="empty-state">
                                 <div class="empty-icon">▤</div>
-                                <strong>No applications found</strong>
-                                <p>Add an application or change your filters.</p>
+                                {% if has_filters %}
+                                    <strong>No applications match these filters</strong>
+                                    <p>Try a different search or clear the filters.</p>
+                                    <a href="{{ url_for('applications.list_applications') }}"
+                                       class="secondary-btn">
+                                        Clear all filters
+                                    </a>
+                                {% else %}
+                                    <strong>No applications yet</strong>
+                                    <p>Add an application to start tracking your opportunities.</p>
+                                    <a href="{{ url_for('applications.add_application') }}"
+                                       class="secondary-btn">
+                                        Add application
+                                    </a>
+                                {% endif %}
                             </td>
                         </tr>
 

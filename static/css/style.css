@@ -1344,3 +1344,194 @@ button, a {
         padding: 19px 15px;
     }
 }
+
+/* Dashboard */
+
+.dashboard-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.dashboard-action {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    min-height: 76px;
+    padding: 14px 16px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    text-decoration: none;
+}
+
+.dashboard-action:hover {
+    border-color: var(--accent);
+    background: var(--surface-hover);
+}
+
+.dashboard-action strong {
+    font-size: 13px;
+}
+
+.dashboard-action span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.dashboard-action-primary {
+    border-color: #3b568e;
+    background: #18243a;
+}
+
+.dashboard-stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 22px;
+}
+
+.stat-card-overdue h2 {
+    color: #f08c8c;
+}
+
+.dashboard-panel {
+    min-width: 0;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 18px;
+}
+
+.dashboard-panel .section-heading {
+    margin-bottom: 19px;
+}
+
+.dashboard-panel .section-heading a {
+    white-space: nowrap;
+}
+
+.status-breakdown {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 26px;
+}
+
+.status-breakdown-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 8px;
+    font-size: 12px;
+}
+
+.status-breakdown-label span {
+    color: var(--muted);
+}
+
+.status-meter {
+    height: 6px;
+    overflow: hidden;
+    background: #252b37;
+    border-radius: 999px;
+}
+
+.status-meter span {
+    display: block;
+    height: 100%;
+    min-width: 3px;
+    background: var(--accent);
+    border-radius: inherit;
+}
+
+.dashboard-reminder-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.dashboard-reminder-grid .dashboard-panel {
+    margin-bottom: 18px;
+}
+
+.dashboard-reminder-list {
+    display: grid;
+    gap: 9px;
+}
+
+.dashboard-reminder-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 14px;
+    color: var(--text);
+    background: #11151d;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.dashboard-reminder-item:hover {
+    border-color: var(--accent);
+}
+
+.dashboard-reminder-item strong {
+    font-size: 12px;
+}
+
+.dashboard-reminder-item > span:last-child {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.dashboard-reminder-date {
+    color: #9db4ff;
+    font-size: 11px;
+}
+
+.dashboard-reminder-overdue .dashboard-reminder-date {
+    color: #f08c8c;
+}
+
+.dashboard-empty {
+    padding: 8px 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.recent-applications {
+    margin-top: 0;
+}
+
+@media (max-width: 950px) {
+    .dashboard-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-quick-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-reminder-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
+@media (max-width: 650px) {
+    .dashboard-stats-grid,
+    .dashboard-quick-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-panel {
+        padding: 19px 15px;
+    }
+
+    .status-breakdown {
+        grid-template-columns: 1fr;
+    }
+}

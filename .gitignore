@@ -8,5 +8,5 @@ __pycache__/
 data/applylog.db
 data/resumes/*
 data/backups/*
-
+data/reminder.log
 .env

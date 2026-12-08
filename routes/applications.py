@@ -52,38 +52,68 @@ def list_applications():
 
     search = request.args.get("search", "").strip()
     status = request.args.get("status", "").strip()
+    job_type = request.args.get("job_type", "").strip()
 
-    query = "SELECT * FROM applications WHERE 1=1"
+    filters = []
     params = []
 
     if search:
-        query += """
-            AND (
-                company LIKE ?
-                OR position LIKE ?
-                OR location LIKE ?
+        escaped_search = (
+            search
+            .replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        )
+        search_term = f"%{escaped_search}%"
+        filters.append("""
+            (
+                company LIKE ? ESCAPE char(92)
+                OR position LIKE ? ESCAPE char(92)
+                OR location LIKE ? ESCAPE char(92)
             )
-        """
-        term = f"%{search}%"
-        params.extend([term, term, term])
+        """)
+        params.extend([search_term, search_term, search_term])
 
     if status in STATUSES:
-        query += " AND status = ?"
+        filters.append("status = ?")
         params.append(status)
 
-    query += " ORDER BY applied_date DESC, id DESC"
+    if job_type in JOB_TYPES:
+        filters.append("job_type = ?")
+        params.append(job_type)
+
+    where_clause = (
+        " WHERE " + " AND ".join(filters)
+        if filters
+        else ""
+    )
 
     with get_connection() as conn:
+        matching_count = conn.execute(
+            f"SELECT COUNT(*) FROM applications{where_clause}",
+            params
+        ).fetchone()[0]
+
         applications = conn.execute(
-            query, params
+            f"""
+                SELECT id, company, position, location, applied_date, status
+                FROM applications
+                {where_clause}
+                ORDER BY applied_date DESC, id DESC
+            """,
+            params
         ).fetchall()
 
     return render_template(
         "applications.html",
         applications=applications,
         statuses=STATUSES,
+        job_types=JOB_TYPES,
         search=search,
-        selected_status=status
+        selected_status=status if status in STATUSES else "",
+        selected_job_type=job_type if job_type in JOB_TYPES else "",
+        matching_count=matching_count,
+        has_filters=bool(search or status in STATUSES or job_type in JOB_TYPES)
     )
 
 

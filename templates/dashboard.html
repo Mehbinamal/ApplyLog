@@ -50,20 +50,14 @@
     </aside>
 
 
-    <main class="main-content">
+    <main class="main-content dashboard-page">
 
         <header class="topbar">
             <div>
                 <p class="eyebrow">WORKSPACE / OVERVIEW</p>
                 <h1>Dashboard</h1>
             </div>
-
-            <a class="primary-btn"
-                href="{{ url_for('applications.add_application') }}">
-                + Add application
-            </a>
         </header>
-
 
         <section class="welcome">
             <div>
@@ -74,47 +68,158 @@
             <div class="welcome-mark">A.</div>
         </section>
 
+        <nav class="dashboard-quick-actions" aria-label="Quick actions">
+            <a class="dashboard-action dashboard-action-primary"
+               href="{{ url_for('applications.add_application') }}">
+                <strong>+ Add application</strong>
+                <span>Track a new opportunity</span>
+            </a>
+            <a class="dashboard-action"
+               href="{{ url_for('applications.list_applications') }}">
+                <strong>View applications</strong>
+                <span>Search and manage your list</span>
+            </a>
+            <a class="dashboard-action"
+               href="{{ url_for('applications.list_applications') }}"
+               title="Choose an application, then add a reminder">
+                <strong>Add reminder</strong>
+                <span>Choose an application first</span>
+            </a>
+            <a class="dashboard-action"
+               href="{{ url_for('backups.backup_list') }}">
+                <strong>Backup &amp; Restore</strong>
+                <span>Protect your local data</span>
+            </a>
+        </nav>
 
-        <section class="stats-grid">
-
+        <section class="stats-grid dashboard-stats-grid"
+                 aria-label="Application statistics">
             <div class="stat-card">
                 <p>Total applications</p>
                 <h2>{{ stats.total }}</h2>
                 <span>Applications tracked</span>
             </div>
-
+            <div class="stat-card">
+                <p>Submitted this month</p>
+                <h2>{{ stats.submitted_this_month }}</h2>
+                <span>Based on application date</span>
+            </div>
             <div class="stat-card">
                 <p>Interviews</p>
                 <h2>{{ stats.interviews }}</h2>
-                <span>Interview stage</span>
+                <span>Currently in interview stage</span>
             </div>
-
-            <div class="stat-card">
-                <p>Follow-ups due</p>
-                <h2>{{ stats.upcoming }}</h2>
-                <span>Needs your attention</span>
-            </div>
-
             <div class="stat-card">
                 <p>Offers</p>
                 <h2>{{ stats.offers }}</h2>
                 <span>Opportunities received</span>
             </div>
-
+            <div class="stat-card">
+                <p>Upcoming reminders</p>
+                <h2>{{ stats.upcoming }}</h2>
+                <span>Pending and not yet due</span>
+            </div>
+            <div class="stat-card stat-card-overdue">
+                <p>Overdue reminders</p>
+                <h2>{{ stats.overdue }}</h2>
+                <span>Pending and past their scheduled time</span>
+            </div>
         </section>
 
-
-        <section class="applications-section">
-
+        <section class="dashboard-panel status-panel">
             <div class="section-heading">
                 <div>
-                    <h2>Recent applications</h2>
-                    <p>Your latest application activity</p>
+                    <h2>Applications by status</h2>
+                    <p>See how your opportunities are progressing.</p>
                 </div>
-
-                <a href="#">View all →</a>
+                <a href="{{ url_for('applications.list_applications') }}">
+                    View applications →
+                </a>
             </div>
 
+            {% if status_groups %}
+                <div class="status-breakdown">
+                    {% for group in status_groups %}
+                    <div class="status-breakdown-item">
+                        <div class="status-breakdown-label">
+                            <span>{{ group.status }}</span>
+                            <strong>{{ group.count }}</strong>
+                        </div>
+                        <div class="status-meter" aria-hidden="true">
+                            <span style="width: {{ (group.count * 100 // stats.total) if stats.total else 0 }}%"></span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="dashboard-empty">Applications by status will appear here.</p>
+            {% endif %}
+        </section>
+
+        <section class="dashboard-reminder-grid">
+            <div class="dashboard-panel">
+                <div class="section-heading">
+                    <div>
+                        <h2>Upcoming reminders</h2>
+                        <p>{{ stats.upcoming }} pending reminder(s)</p>
+                    </div>
+                    <a href="{{ url_for('reminders.reminder_list') }}">View all →</a>
+                </div>
+
+                {% if upcoming_reminders %}
+                    <div class="dashboard-reminder-list">
+                        {% for reminder in upcoming_reminders %}
+                        <a class="dashboard-reminder-item"
+                           href="{{ url_for('applications.application_detail', application_id=reminder.application_id) }}">
+                            <span class="dashboard-reminder-date">
+                                {{ reminder.reminder_date }} · {{ reminder.reminder_time or '09:00' }}
+                            </span>
+                            <strong>{{ reminder.reminder_type }} · {{ reminder.company }}</strong>
+                            <span>{{ reminder.position }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="dashboard-empty">No upcoming reminders. Add one from an application.</p>
+                {% endif %}
+            </div>
+
+            <div class="dashboard-panel">
+                <div class="section-heading">
+                    <div>
+                        <h2>Overdue reminders</h2>
+                        <p>{{ stats.overdue }} need your attention</p>
+                    </div>
+                    <a href="{{ url_for('reminders.reminder_list') }}">View all →</a>
+                </div>
+
+                {% if overdue_reminders %}
+                    <div class="dashboard-reminder-list">
+                        {% for reminder in overdue_reminders %}
+                        <a class="dashboard-reminder-item dashboard-reminder-overdue"
+                           href="{{ url_for('applications.application_detail', application_id=reminder.application_id) }}">
+                            <span class="dashboard-reminder-date">
+                                {{ reminder.reminder_date }} · {{ reminder.reminder_time or '09:00' }}
+                            </span>
+                            <strong>{{ reminder.reminder_type }} · {{ reminder.company }}</strong>
+                            <span>{{ reminder.position }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="dashboard-empty">You’re all caught up.</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="dashboard-panel recent-applications">
+            <div class="section-heading">
+                <div>
+                    <h2>Recently added applications</h2>
+                    <p>Your latest application activity</p>
+                </div>
+                <a href="{{ url_for('applications.list_applications') }}">View all →</a>
+            </div>
 
             <div class="table-container">
                 <table>
@@ -126,20 +231,19 @@
                             <th>STATUS</th>
                         </tr>
                     </thead>
-
                     <tbody>
-                        {% for application in recent %}
+                        {% for application in recent_applications %}
                         <tr>
                             <td>
                                 <a class="table-link"
-                                href="{{ url_for('applications.application_detail', application_id=application.id) }}">
+                                   href="{{ url_for('applications.application_detail', application_id=application.id) }}">
                                     {{ application.company }}
                                 </a>
                             </td>
                             <td>{{ application.position }}</td>
                             <td>{{ application.applied_date }}</td>
                             <td>
-                                <span class="status-badge">
+                                <span class="status-badge status-{{ application.status|lower|replace(' ', '-') }}">
                                     {{ application.status }}
                                 </span>
                             </td>
@@ -149,14 +253,13 @@
                             <td colspan="4" class="empty-state">
                                 <div class="empty-icon">▤</div>
                                 <strong>No applications yet</strong>
-                                <p>Your applications will appear here.</p>
+                                <p>Add your first opportunity to see it here.</p>
                             </td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
-
         </section>
 
         <footer>
