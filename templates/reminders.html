@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reminders | ApplyLog</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<main class="reminders-page">
+
+    <header class="library-header">
+
+        <div>
+            <a href="{{ url_for('dashboard.dashboard') }}"
+               class="library-back">
+                ← Back to Dashboard
+            </a>
+
+            <h1>Reminders</h1>
+
+            <p class="muted-text">
+                Keep track of interviews, follow-ups and deadlines.
+            </p>
+        </div>
+
+        <div class="library-total">
+            <strong>
+                {{ reminders|selectattr('completed', 'equalto', 0)|list|length }}
+            </strong>
+            <span>Pending</span>
+        </div>
+
+    </header>
+
+
+    <section class="reminder-dashboard-list">
+
+        {% for reminder in reminders %}
+
+        <article class="reminder-dashboard-item">
+
+            <div class="reminder-indicator">
+                <span class="reminder-date-day">
+                    {{ reminder.reminder_date[8:10] }}
+                </span>
+                <span>
+                    {{ reminder.reminder_date[5:7] }}/{{ reminder.reminder_date[2:4] }}
+                </span>
+            </div>
+
+            <div class="reminder-dashboard-info">
+
+                <strong>{{ reminder.company }}</strong>
+
+                <p>{{ reminder.position }}</p>
+
+                <div class="reminder-tags">
+                    <span>{{ reminder.reminder_type }}</span>
+                    <span>{{ reminder.reminder_time }}</span>
+                    <span>{{ reminder.status }}</span>
+                </div>
+
+            </div>
+
+            <div class="reminder-dashboard-actions">
+
+                {% if reminder.completed %}
+
+                    <span class="reminder-completed">
+                        Completed
+                    </span>
+
+                {% elif (reminder.reminder_date ~ ' ' ~ reminder.reminder_time) < now %}
+
+                    <span class="reminder-overdue">
+                        Overdue
+                    </span>
+
+                {% else %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('reminders.complete_reminder', reminder_id=reminder.id) }}"
+                    >
+                        <button type="submit" class="icon-action">
+                            Complete
+                        </button>
+                    </form>
+
+                {% endif %}
+
+                <a
+                    href="{{ url_for(
+                        'applications.application_detail',
+                        application_id=reminder.application_id
+                    ) }}"
+                    class="icon-action"
+                >
+                    View application
+                </a>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('reminders.delete_reminder', reminder_id=reminder.id) }}"
+                    onsubmit="return confirm('Delete this reminder?');"
+                >
+                    <button type="submit" class="icon-action delete-action">
+                        Delete
+                    </button>
+                </form>
+
+            </div>
+
+        </article>
+
+        {% else %}
+
+        <div class="library-empty">
+            <div class="library-empty-icon">◷</div>
+            <h3>No reminders yet</h3>
+            <p>
+                Open an application and create a follow-up reminder.
+            </p>
+
+            <a href="{{ url_for('applications.list_applications') }}"
+               class="library-button">
+                View Applications
+            </a>
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+</body>
+</html>

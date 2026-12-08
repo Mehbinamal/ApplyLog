@@ -181,6 +181,117 @@
             </section>
 
 
+            <section class="detail-card full-width reminder-section">
+
+                <div class="resume-heading">
+                    <div>
+                        <h2>Follow-up Reminders</h2>
+                        <p class="muted-text">
+                            Never miss an important application follow-up.
+                        </p>
+                    </div>
+                </div>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('reminders.add_reminder', application_id=application.id) }}"
+                    class="reminder-form"
+                >
+
+                    <div class="form-group">
+                        <label>Reminder type</label>
+
+                        <select name="reminder_type" required>
+                            <option value="Follow-up">Follow-up</option>
+                            <option value="Interview">Interview</option>
+                            <option value="Assessment">Assessment</option>
+                            <option value="Deadline">Deadline</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date</label>
+
+                        <input
+                            type="date"
+                            name="reminder_date"
+                            min="{{ now_date }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Time</label>
+
+                        <input
+                            type="time"
+                            name="reminder_time"
+                            value="09:00"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="primary-btn">
+                        Add reminder
+                    </button>
+
+                </form>
+
+                <div class="application-reminder-list">
+
+                    {% for reminder in reminders %}
+
+                    <div class="application-reminder-item">
+
+                        <div>
+                            <strong>{{ reminder.reminder_type }}</strong>
+
+                            <p class="muted-text">
+                                {{ reminder.reminder_date }}
+                                at {{ reminder.reminder_time }}
+                            </p>
+                        </div>
+
+                        {% if reminder.completed %}
+                            <span class="status-badge status-offer">
+                                Completed
+                            </span>
+                        {% else %}
+                            <form
+                                method="POST"
+                                action="{{ url_for('reminders.complete_reminder', reminder_id=reminder.id) }}"
+                            >
+                                <button type="submit" class="icon-action">
+                                    Mark complete
+                                </button>
+                            </form>
+                        {% endif %}
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('reminders.delete_reminder', reminder_id=reminder.id) }}"
+                            onsubmit="return confirm('Delete this reminder?');"
+                        >
+                            <button type="submit" class="icon-action delete-action">
+                                Delete
+                            </button>
+                        </form>
+
+                    </div>
+
+                    {% else %}
+
+                    <p class="muted-text">
+                        No reminders created for this application yet.
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
 
             <section class="detail-card full-width resume-section">
 

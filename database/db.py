@@ -101,18 +101,41 @@ def initialize_database():
                 )
 
 
+        
         conn.execute("""
             CREATE TABLE IF NOT EXISTS reminders (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 application_id INTEGER NOT NULL,
                 reminder_date TEXT NOT NULL,
+                reminder_time TEXT NOT NULL DEFAULT '09:00',
                 reminder_type TEXT DEFAULT 'Follow-up',
                 completed INTEGER DEFAULT 0,
                 notified INTEGER DEFAULT 0,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (application_id)
                     REFERENCES applications(id)
                     ON DELETE CASCADE
             )
         """)
+
+        # Migrate existing reminder tables.
+        reminder_columns = {
+            row["name"]
+            for row in conn.execute(
+                "PRAGMA table_info(reminders)"
+            ).fetchall()
+        }
+
+        reminder_new_columns = {
+            "reminder_time": "TEXT NOT NULL DEFAULT '09:00'",
+            "created_at": "TEXT"
+        }
+
+        for column, data_type in reminder_new_columns.items():
+            if column not in reminder_columns:
+                conn.execute(
+                    f"ALTER TABLE reminders ADD COLUMN {column} {data_type}"
+                )
+
 
         conn.commit()

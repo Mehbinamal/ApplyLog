@@ -195,6 +195,7 @@ def add_application():
 
 
 
+
 @applications_bp.route("/<int:application_id>")
 def application_detail(application_id):
 
@@ -219,11 +220,21 @@ def application_detail(application_id):
             ORDER BY uploaded_at DESC, id DESC
         """, (application_id,)).fetchall()
 
+        reminders = conn.execute("""
+            SELECT *
+            FROM reminders
+            WHERE application_id = ?
+            ORDER BY completed ASC, reminder_date ASC, reminder_time ASC
+        """, (application_id,)).fetchall()
+
     return render_template(
         "application_detail.html",
         application=application,
-        resumes=resumes
+        resumes=resumes,
+        reminders=reminders,
+        now_date=date.today().isoformat()
     )
+
 
 
 @applications_bp.route("/<int:application_id>/edit", methods=["GET", "POST"])

@@ -6,6 +6,7 @@ from database.db import initialize_database
 from routes.dashboard import dashboard_bp
 from routes.applications import applications_bp
 from routes.resumes import resumes_bp
+from routes.reminders import reminders_bp
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -23,6 +24,7 @@ initialize_database()
 app.register_blueprint(dashboard_bp)
 app.register_blueprint(applications_bp)
 app.register_blueprint(resumes_bp)
+app.register_blueprint(reminders_bp)
 
 
 if __name__ == "__main__":

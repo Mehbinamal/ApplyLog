@@ -612,6 +612,46 @@ button, a {
     color: #ffaaaa;
 }
 
+/* Application reminders */
+
+.reminder-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.application-reminder-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.application-reminder-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 5px;
+    border-bottom: 1px solid var(--border);
+}
+
+.application-reminder-item:last-child {
+    border-bottom: none;
+}
+
+.application-reminder-item > div:first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.application-reminder-item p {
+    margin-top: 6px;
+}
+
+.application-reminder-item form {
+    margin: 0;
+}
+
 /* Responsive */
 
 @media (max-width: 950px) {
@@ -687,6 +727,23 @@ button, a {
 
     .full-width {
         grid-column: auto;
+    }
+
+    .reminder-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .reminder-form > button {
+        grid-column: 1 / -1;
+    }
+
+    .application-reminder-item {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .application-reminder-item > div:first-child {
+        flex-basis: 100%;
     }
 }
 
