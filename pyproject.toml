@@ -8,6 +8,9 @@ name = "applylog"
 version = "0.1.0"
 description = "A local job application tracker"
 requires-python = ">=3.11"
+classifiers = [
+    "License :: OSI Approved :: MIT License"
+]
 dependencies = [
     "Flask>=3.1,<4",
     "waitress>=3.0,<4",
